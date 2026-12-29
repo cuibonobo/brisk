@@ -167,9 +167,3 @@ The shot prototype isn't published. Run it locally (see the README).
 - The solver handles two-bone limbs only.
 - Limbs, outlines and the joint-hiding circle are tuned to one character.
 - Everything a frame needs is rebuilt each time. Unchanged layers could be cached.
-
-## Yours to decide
-
-- **Trademark check for "Brisk".** A quick search found no animation or review tool with this name, but it is a common word already used by other products. Search trademarks, domains and package names before going public.
-- **License, and public or private.** An open format needs at least a public spec. The app can be decided separately.
-- **Who it's for first:** small studios, freelancers or your own productions. That sets which importer and which notes matter most.
