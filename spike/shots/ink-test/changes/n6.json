@@ -1,0 +1,45 @@
+{
+ "format": "brisk-change/0.3",
+ "note": "n6",
+ "by": "reading:claude",
+ "status": "proposed",
+ "ops": [
+  {
+   "file": "shot",
+   "path": [
+    "fade"
+   ],
+   "was": null,
+   "to": {
+    "color": "#000000",
+    "amount": [
+     {
+      "f": 40,
+      "v": 0,
+      "ease": "linear"
+     },
+     {
+      "f": 48,
+      "v": 1
+     }
+    ]
+   }
+  }
+ ],
+ "miss": 0,
+ "result": {
+  "frames": [
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48
+  ],
+  "parts": [
+   "fade"
+  ]
+ }
+}

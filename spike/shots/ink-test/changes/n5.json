@@ -1,0 +1,151 @@
+{
+ "format": "brisk-change/0.3",
+ "note": "n5",
+ "by": "reading:claude",
+ "status": "proposed",
+ "ops": [
+  {
+   "file": "rigs/pip-ink.json",
+   "path": [
+    "drawings",
+    "mouth_closing_1"
+   ],
+   "was": null,
+   "to": [
+    {
+     "d": "M-25 0C-9 -3 20 -3 32 1C30 19 18 31 3 31C-13 31 -25 17 -25 0Z",
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 71,
+     "outside": true
+    },
+    {
+     "d": "M-25 0C-9 -3 20 -3 32 1C30 19 18 31 3 31C-13 31 -25 17 -25 0Z",
+     "fill": "mouth",
+     "grain": "paper"
+    },
+    {
+     "d": "M20 30C20 35 13 39 4 39C-5 39 -12 35 -12 30C-12 25 -5 21 4 21C13 21 20 25 20 30Z",
+     "fill": "tongue",
+     "clip": "M-25 0C-9 -3 20 -3 32 1C30 19 18 31 3 31C-13 31 -25 17 -25 0Z",
+     "grain": "paper",
+     "detail": true
+    }
+   ]
+  },
+  {
+   "file": "rigs/pip-ink.json",
+   "path": [
+    "drawings",
+    "mouth_closing_2"
+   ],
+   "was": null,
+   "to": [
+    {
+     "d": "M-28 -2C-10 6 20 8 35 4C28 18 18 26 3 26C-12 26 -23 15 -28 -2Z",
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 83,
+     "outside": true
+    },
+    {
+     "d": "M-28 -2C-10 6 20 8 35 4C28 18 18 26 3 26C-12 26 -23 15 -28 -2Z",
+     "fill": "mouth",
+     "grain": "paper"
+    }
+   ]
+  },
+  {
+   "file": "rigs/pip-ink.json",
+   "path": [
+    "drawings",
+    "mouth_smile"
+   ],
+   "was": null,
+   "to": [
+    {
+     "d": "M-28.6 -3.7C-33 31.6 23.8 31.9 35.7 5",
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 97,
+     "taper": true
+    }
+   ]
+  },
+  {
+   "file": "shot",
+   "path": [
+    "layers",
+    "pip",
+    "exposure",
+    "mouth"
+   ],
+   "was": [
+    [
+     1,
+     "mouth_shut"
+    ],
+    [
+     15,
+     "mouth_shout"
+    ]
+   ],
+   "to": [
+    [
+     1,
+     "mouth_shut"
+    ],
+    [
+     15,
+     "mouth_shout"
+    ],
+    [
+     27,
+     "mouth_closing_1"
+    ],
+    [
+     29,
+     "mouth_closing_2"
+    ],
+    [
+     31,
+     "mouth_smile"
+    ]
+   ]
+  }
+ ],
+ "miss": 0,
+ "result": {
+  "frames": [
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48
+  ],
+  "parts": [
+   "reflection/mouth",
+   "pip/mouth"
+  ]
+ }
+}

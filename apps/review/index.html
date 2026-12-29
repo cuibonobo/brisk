@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Nothing here may contact another server: videos under review are private. The browser enforces it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<title>Brisk review</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/style.css"></head><body>
+<main>
+<section aria-label="Video">
+  <div class="top"><h1 id="title">Brisk review</h1><p id="info">Draw and write notes on a video, for people and LLMs</p></div>
+  <div class="stage" id="stage">
+    <video id="vid" playsinline loop preload="auto" hidden></video><canvas id="ink" hidden aria-label="Draw on the video here"></canvas>
+    <div id="drop"><div><p class="big">Drop a video here</p><button id="choose" class="main">Choose a video</button><p>It stays on this computer.</p><p id="problem" role="alert"></p><pre id="fix" hidden></pre></div></div>
+  </div>
+  <div id="controls" hidden>
+    <div class="bar"><button id="play">Play</button><button id="prev" aria-label="Previous frame">◀</button><button id="next" aria-label="Next frame">▶</button><output id="count"></output><span class="sp"></span>
+      <span id="pen"></span><button id="undo" disabled>Undo stroke</button></div>
+    <div id="timeline"><div><div id="unit"></div><div id="labels"></div></div><div id="line" role="slider" tabindex="0" aria-label="Frame" aria-valuemin="1"><div id="ruler" aria-hidden="true"></div><div id="marks"></div><div id="head"></div></div></div>
+    <div id="extending" class="strip" hidden><b id="reach" role="status"></b><button id="end" class="main">End here</button><button id="cancel">Cancel</button></div>
+    <form id="trackedit" class="strip" hidden><label>Track name <input id="trackname" maxlength="40"></label><span id="swatches" role="group" aria-label="Track color"></span><button type="button" id="deltrack">Delete track</button><button type="submit">Done</button></form>
+    <div class="under"><button id="addtrack">Add track</button><p class="small">Draw straight on the picture. Space plays, arrow keys step one frame, Shift with an arrow steps ten, N starts a note.</p></div>
+  </div>
+</section>
+<aside>
+  <h2>Notes</h2><p id="none" class="small">No notes yet.</p><button id="new" hidden></button><ol id="list"></ol>
+  <div id="parked" hidden><form id="edit">
+    <p id="by" class="small"></p><textarea id="text" rows="3" aria-label="Note" placeholder="What should change?"></textarea>
+    <div class="range"><label>From <input id="from" aria-label="From frame" type="number" min="1"></label><label>to <input id="to" aria-label="To frame" type="number" min="1"></label><button type="button" id="extend">Extend to…</button></div>
+    <div class="range two"><label id="moveto">Track <select id="track"></select></label><button type="button" id="del">Delete note</button></div>
+    <p id="elsewhere" class="small"></p>
+  </form></div>
+  <div id="out" hidden>
+    <label>Your name <input id="author" autocomplete="name"></label>
+    <button id="export" class="main" disabled>Export for an LLM</button><button id="import">Add someone’s notes</button><button id="other">Open another video</button>
+    <p id="said" class="small" role="status"></p><p class="small">Notes save in this browser as you go. Export to keep or send them.</p>
+  </div>
+</aside>
+</main>
+<input type="file" id="videofile" accept="video/*,.mkv,.mov" hidden><input type="file" id="notesfile" accept=".json,.zip" hidden>
+<script type="module" src="src/app.js"></script></body></html>

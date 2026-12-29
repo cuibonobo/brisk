@@ -1,0 +1,54 @@
+{
+ "format": "brisk-note/0.1",
+ "id": "n1",
+ "author": "Director",
+ "frame": 17,
+ "status": "open",
+ "text": "The arm should flail out to here.",
+ "strokes": [
+  {
+   "color": "red",
+   "width": 9,
+   "points": [
+    [1146, 566],
+    [1172, 540],
+    [1188, 508],
+    [1193, 476],
+    [1184, 447],
+    [1160, 424]
+   ]
+  },
+  {
+   "color": "red",
+   "width": 9,
+   "points": [
+    [1188, 420],
+    [1154, 419],
+    [1166, 452]
+   ]
+  },
+  {
+   "color": "red",
+   "width": 7,
+   "points": [
+    [1118, 384],
+    [1136, 372],
+    [1156, 378],
+    [1164, 396],
+    [1156, 416],
+    [1136, 424],
+    [1118, 414],
+    [1112, 396],
+    [1122, 380]
+   ]
+  }
+ ],
+ "reading": {
+  "by": "claude",
+  "kind": "pose",
+  "layer": "pip",
+  "control": "front_wrist",
+  "point": [1138, 398],
+  "says": "Move the front wrist to the circle on frame 17."
+ }
+}

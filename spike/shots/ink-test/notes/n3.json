@@ -1,0 +1,69 @@
+{
+ "format": "brisk-note/0.1",
+ "frame": 10,
+ "status": "open",
+ "text": "A quick blink here",
+ "strokes": [
+  {
+   "color": "blue",
+   "width": 9,
+   "points": [
+    [812, 437],
+    [820, 441],
+    [828, 443],
+    [836, 445],
+    [843, 441]
+   ]
+  },
+  {
+   "color": "blue",
+   "width": 9,
+   "points": [
+    [867, 443],
+    [877, 443],
+    [885, 441],
+    [887, 433]
+   ]
+  }
+ ],
+ "id": "n3",
+ "author": "You",
+ "reading": {
+  "by": "claude",
+  "kind": "swap",
+  "layer": "pip",
+  "part": "eyes",
+  "exposure": [
+   [
+    9,
+    "eyes_shut"
+   ],
+   [
+    13,
+    "eyes_open"
+   ]
+  ],
+  "drawings": {
+   "eyes_shut": [
+    {
+     "fromStroke": 0,
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 41,
+     "taper": true
+    },
+    {
+     "fromStroke": 1,
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 58,
+     "taper": true
+    }
+   ]
+  },
+  "says": "Close the eyes on frames 9 to 12, using your two strokes as the closed lids.",
+  "ask": "Is four frames quick enough?"
+ }
+}

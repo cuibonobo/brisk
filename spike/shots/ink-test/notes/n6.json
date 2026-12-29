@@ -1,0 +1,18 @@
+{
+ "format": "brisk-note/0.1",
+ "frame": 40,
+ "status": "open",
+ "text": "Start fade to black",
+ "strokes": [],
+ "id": "n6",
+ "author": "You",
+ "reading": {
+  "by": "claude",
+  "kind": "fade",
+  "color": "#000000",
+  "from": 40,
+  "to": 48,
+  "says": "Fade the whole picture to black from 40, fully black on 48.",
+  "ask": "Should it reach black by the last frame, or run into the next shot?"
+ }
+}

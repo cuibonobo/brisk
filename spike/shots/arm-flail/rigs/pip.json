@@ -1,0 +1,260 @@
+{
+ "format": "brisk-rig/0.1",
+ "name": "Pip",
+ "view": "3/4 right",
+ "palette": { "coat": "#f5b82e", "coatShade": "#d4932a", "coatDeep": "#b57720", "skin": "#f3c7a0", "skinShade": "#d79f78", "hair": "#5b2f2a", "ink": "#2b2530", "white": "#fffaf0", "mouth": "#8c2f39", "tongue": "#e8706a", "boot": "#d9422e", "bootShade": "#a92f25", "sole": "#5c1f22", "trouser": "#34506b", "trouserShade": "#263c52" },
+ "parts": [
+  {
+   "id": "pelvis",
+   "parent": null,
+   "at": [0, 0],
+   "z": 0,
+   "drawing": null
+  },
+  {
+   "id": "thigh_b",
+   "parent": "pelvis",
+   "at": [-34, 20],
+   "rest": 90,
+   "z": 2,
+   "drawing": "thigh_shade",
+   "limits": [-110, 60]
+  },
+  {
+   "id": "shin_b",
+   "parent": "thigh_b",
+   "at": [92, 0],
+   "z": 1,
+   "drawing": "shin_shade",
+   "limits": [0, 140]
+  },
+  {
+   "id": "boot_b",
+   "parent": "shin_b",
+   "at": [84, 0],
+   "rest": -90,
+   "z": 3,
+   "drawing": "boot_shade",
+   "limits": [-60, 60]
+  },
+  {
+   "id": "thigh_f",
+   "parent": "pelvis",
+   "at": [34, 20],
+   "rest": 90,
+   "z": 6,
+   "drawing": "thigh_main",
+   "limits": [-110, 60]
+  },
+  {
+   "id": "shin_f",
+   "parent": "thigh_f",
+   "at": [92, 0],
+   "z": 5,
+   "drawing": "shin_main",
+   "limits": [0, 140]
+  },
+  {
+   "id": "boot_f",
+   "parent": "shin_f",
+   "at": [84, 0],
+   "rest": -90,
+   "z": 7,
+   "drawing": "boot_main",
+   "limits": [-60, 60]
+  },
+  {
+   "id": "torso",
+   "parent": "pelvis",
+   "at": [0, 0],
+   "z": 10,
+   "drawing": "torso",
+   "limits": [-35, 35]
+  },
+  {
+   "id": "head",
+   "parent": "torso",
+   "at": [6, -216],
+   "z": 12,
+   "drawing": "head",
+   "limits": [-40, 40]
+  },
+  {
+   "id": "eyes",
+   "parent": "head",
+   "at": [0, 0],
+   "z": 12.5,
+   "drawing": "eyes_open"
+  },
+  {
+   "id": "mouth",
+   "parent": "head",
+   "at": [36, -44],
+   "z": 13,
+   "drawing": "mouth_shut"
+  },
+  {
+   "id": "upper_arm_b",
+   "parent": "torso",
+   "at": [-58, -178],
+   "rest": 82,
+   "z": -5,
+   "drawing": "upper_arm_shade",
+   "limits": [-215, 100]
+  },
+  {
+   "id": "forearm_b",
+   "parent": "upper_arm_b",
+   "at": [118, 0],
+   "z": -4,
+   "drawing": "forearm_shade",
+   "limits": [-150, 0]
+  },
+  {
+   "id": "hand_b",
+   "parent": "forearm_b",
+   "at": [112, 0],
+   "z": -6,
+   "drawing": "hand_relaxed_shade",
+   "limits": [-80, 80]
+  },
+  {
+   "id": "upper_arm_f",
+   "parent": "torso",
+   "at": [58, -178],
+   "rest": 82,
+   "z": 20,
+   "drawing": "upper_arm_main",
+   "limits": [-215, 100]
+  },
+  {
+   "id": "forearm_f",
+   "parent": "upper_arm_f",
+   "at": [118, 0],
+   "z": 21,
+   "drawing": "forearm_main",
+   "limits": [-150, 0]
+  },
+  {
+   "id": "hand_f",
+   "parent": "forearm_f",
+   "at": [112, 0],
+   "z": 19,
+   "drawing": "hand_relaxed",
+   "limits": [-80, 80]
+  }
+ ],
+ "controls": {
+  "front_wrist": {
+   "label": "Front wrist",
+   "says": ["arm", "front arm", "hand", "wrist", "reach"],
+   "kind": "two-bone",
+   "chain": ["upper_arm_f", "forearm_f"],
+   "end": [112, 0],
+   "bend": -1
+  },
+  "back_wrist": {
+   "label": "Back wrist",
+   "says": ["back arm", "other arm"],
+   "kind": "two-bone",
+   "chain": ["upper_arm_b", "forearm_b"],
+   "end": [112, 0],
+   "bend": -1
+  },
+  "back_foot": {
+   "label": "Far foot",
+   "says": ["far leg", "back leg", "other leg", "kick"],
+   "kind": "two-bone",
+   "chain": ["thigh_b", "shin_b"],
+   "end": [84, 0],
+   "pad": 40,
+   "bend": 1
+  },
+  "front_foot": {
+   "label": "Near foot",
+   "says": ["near leg", "front leg"],
+   "kind": "two-bone",
+   "chain": ["thigh_f", "shin_f"],
+   "end": [84, 0],
+   "pad": 40,
+   "bend": 1
+  }
+ },
+ "drawings": {
+  "torso": [
+   { "d": "M-62 -212C-30 -232 38 -232 64 -210C78 -196 80 -150 84 -96C88 -40 98 18 112 62C60 82 -50 84 -106 62C-94 14 -88 -40 -84 -96C-80 -150 -80 -198 -62 -212Z", "fill": "coat" },
+   { "d": "M-62 -212C-30 -232 -28 -222 -36 -150C-44 -70 -52 10 -58 76C-76 73 -94 68 -106 62C-94 14 -88 -40 -84 -96C-80 -150 -80 -198 -62 -212Z", "fill": "coatShade" },
+   { "d": "M26 -206C32 -120 38 -20 46 74", "stroke": "coatShade", "width": 6 },
+   { "d": "M58 -150C58 -145.6 54.4 -142 50 -142C45.6 -142 42 -145.6 42 -150C42 -154.4 45.6 -158 50 -158C54.4 -158 58 -154.4 58 -150Z", "fill": "coatDeep" },
+   { "d": "M61.1 -88C61.1 -83.6 57.5 -80 53.1 -80C48.7 -80 45.1 -83.6 45.1 -88C45.1 -92.4 48.7 -96 53.1 -96C57.5 -96 61.1 -92.4 61.1 -88Z", "fill": "coatDeep" },
+   { "d": "M64.2 -26C64.2 -21.6 60.6 -18 56.2 -18C51.8 -18 48.2 -21.6 48.2 -26C48.2 -30.4 51.8 -34 56.2 -34C60.6 -34 64.2 -30.4 64.2 -26Z", "fill": "coatDeep" },
+   { "d": "M58 -8L92 -14L97 8L62 14Z", "fill": "coatShade" }
+  ],
+  "head": [
+   { "d": "M-86 -72C-90 -140 -40 -176 10 -174C62 -172 98 -134 96 -78C94 -26 60 14 6 16C-48 16 -82 -20 -86 -72Z", "fill": "coat" },
+   { "d": "M-86 -72C-90 -140 -40 -176 10 -174C-34 -160 -56 -124 -54 -72C-52 -26 -32 4 6 16C-48 16 -82 -20 -86 -72Z", "fill": "coatShade" },
+   { "d": "M88 -72C88 -31.1 59.3 2 24 2C-11.3 2 -40 -31.1 -40 -72C-40 -112.9 -11.3 -146 24 -146C59.3 -146 88 -112.9 88 -72Z", "fill": "skin" },
+   { "d": "M-40 -78C-38 -124 -8 -148 26 -146C58 -146 82 -124 87 -90C70 -102 56 -108 46 -122C34 -104 4 -92 -14 -92C-18 -78 -28 -70 -40 -78Z", "fill": "hair", "clip": "M88 -72C88 -31.1 59.3 2 24 2C-11.3 2 -40 -31.1 -40 -72C-40 -112.9 -11.3 -146 24 -146C59.3 -146 88 -112.9 88 -72Z" },
+   { "d": "M40 -66C50 -62 50 -54 41 -53", "stroke": "skinShade", "width": 5 }
+  ],
+  "eyes_open": [
+   { "d": "M21 -72C21 -65.9 17.9 -61 14 -61C10.1 -61 7 -65.9 7 -72C7 -78.1 10.1 -83 14 -83C17.9 -83 21 -78.1 21 -72Z", "fill": "ink" },
+   { "d": "M69 -72C69 -65.9 65.9 -61 62 -61C58.1 -61 55 -65.9 55 -72C55 -78.1 58.1 -83 62 -83C65.9 -83 69 -78.1 69 -72Z", "fill": "ink" },
+   { "d": "M18.4 -76C18.4 -74.7 17.3 -73.6 16 -73.6C14.7 -73.6 13.6 -74.7 13.6 -76C13.6 -77.3 14.7 -78.4 16 -78.4C17.3 -78.4 18.4 -77.3 18.4 -76Z", "fill": "white" },
+   { "d": "M66.4 -76C66.4 -74.7 65.3 -73.6 64 -73.6C62.7 -73.6 61.6 -74.7 61.6 -76C61.6 -77.3 62.7 -78.4 64 -78.4C65.3 -78.4 66.4 -77.3 66.4 -76Z", "fill": "white" }
+  ],
+  "mouth_shut": [
+   { "d": "M-14 8C-6 14 10 14 18 6", "stroke": "ink", "width": 5 }
+  ],
+  "mouth_shout": [
+   { "d": "M-22 0C-8 -8 18 -8 28 -2C30 22 18 38 2 38C-14 38 -24 20 -22 0Z", "fill": "mouth" },
+   { "d": "M22 34C22 40.6 13.9 46 4 46C-5.9 46 -14 40.6 -14 34C-14 27.4 -5.9 22 4 22C13.9 22 22 27.4 22 34Z", "fill": "tongue", "clip": "M-22 0C-8 -8 18 -8 28 -2C30 22 18 38 2 38C-14 38 -24 20 -22 0Z" }
+  ],
+  "upper_arm_main": [
+   { "d": "M0 -33L118 -28C155.2 -28 155.2 28 118 28L0 33C-43.9 33 -43.9 -33 0 -33Z", "fill": "coat" }
+  ],
+  "forearm_main": [
+   { "d": "M0 -28L104 -31C145.2 -31 145.2 31 104 31L0 28C-37.2 28 -37.2 -28 0 -28Z", "fill": "coat" },
+   { "d": "M96 -31L112 -32C117 -12 117 12 112 32L96 31Z", "fill": "coatDeep" }
+  ],
+  "upper_arm_shade": [
+   { "d": "M0 -33L118 -28C155.2 -28 155.2 28 118 28L0 33C-43.9 33 -43.9 -33 0 -33Z", "fill": "coatShade" }
+  ],
+  "forearm_shade": [
+   { "d": "M0 -28L104 -31C145.2 -31 145.2 31 104 31L0 28C-37.2 28 -37.2 -28 0 -28Z", "fill": "coatShade" },
+   { "d": "M96 -31L112 -32C117 -12 117 12 112 32L96 31Z", "fill": "coatDeep" }
+  ],
+  "hand_relaxed": [
+   { "d": "M-6 -15C10 -22 30 -20 36 -8C40 4 34 18 18 19C6 20 -4 16 -6 15Z", "fill": "skin" }
+  ],
+  "hand_relaxed_shade": [
+   { "d": "M-6 -15C10 -22 30 -20 36 -8C40 4 34 18 18 19C6 20 -4 16 -6 15Z", "fill": "skinShade" }
+  ],
+  "hand_splay": [
+   { "d": "M-6 -15C2 -20 6 -24 10 -36C13 -45 25 -42 23 -32L21 -20L42 -37C50 -43 58 -34 51 -27L37 -11L63 -13C73 -13 73 0 63 1L39 3L55 14C62 20 55 30 47 25L26 15C16 20 4 18 -6 15Z", "fill": "skin" }
+  ],
+  "hand_splay_shade": [
+   { "d": "M-6 -15C2 -20 6 -24 10 -36C13 -45 25 -42 23 -32L21 -20L42 -37C50 -43 58 -34 51 -27L37 -11L63 -13C73 -13 73 0 63 1L39 3L55 14C62 20 55 30 47 25L26 15C16 20 4 18 -6 15Z", "fill": "skinShade" }
+  ],
+  "thigh_main": [
+   { "d": "M0 -30L92 -25C125.3 -25 125.3 25 92 25L0 30C-39.9 30 -39.9 -30 0 -30Z", "fill": "trouser" }
+  ],
+  "shin_main": [
+   { "d": "M0 -25L84 -23C114.6 -23 114.6 23 84 23L0 25C-33.2 25 -33.2 -25 0 -25Z", "fill": "trouser" }
+  ],
+  "boot_main": [
+   { "d": "M-31 -34L27 -34L29 8C52 8 72 18 72 40L-33 40Z", "fill": "boot" },
+   { "d": "M-35 34L74 34L74 46L-35 46Z", "fill": "sole" }
+  ],
+  "thigh_shade": [
+   { "d": "M0 -30L92 -25C125.3 -25 125.3 25 92 25L0 30C-39.9 30 -39.9 -30 0 -30Z", "fill": "trouserShade" }
+  ],
+  "shin_shade": [
+   { "d": "M0 -25L84 -23C114.6 -23 114.6 23 84 23L0 25C-33.2 25 -33.2 -25 0 -25Z", "fill": "trouserShade" }
+  ],
+  "boot_shade": [
+   { "d": "M-31 -34L27 -34L29 8C52 8 72 18 72 40L-33 40Z", "fill": "bootShade" },
+   { "d": "M-35 34L74 34L74 46L-35 46Z", "fill": "sole" }
+  ]
+ }
+}

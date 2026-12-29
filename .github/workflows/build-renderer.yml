@@ -1,0 +1,15 @@
+# Rebuilds the Rive renderer for the browser. Run it by hand, then download brisk_gpu.js into spike/gpu/.
+name: Build renderer
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build build-essential uuid-dev && pip install ply
+      - run: spike/gpu/build-wasm.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: brisk_gpu, path: spike/gpu/brisk_gpu.js }

@@ -1,0 +1,99 @@
+{
+ "format": "brisk-note/0.1",
+ "frame": 32,
+ "status": "open",
+ "text": "Transition from open mouth to a smile",
+ "strokes": [
+  {
+   "color": "blue",
+   "width": 9,
+   "points": [
+    [867, 425],
+    [867, 435],
+    [869, 443],
+    [875, 449],
+    [883, 453],
+    [893, 453],
+    [901, 455],
+    [911, 455],
+    [919, 453],
+    [925, 447],
+    [931, 441],
+    [937, 435]
+   ]
+  }
+ ],
+ "id": "n5",
+ "author": "You",
+ "reading": {
+  "by": "claude",
+  "kind": "swap",
+  "layer": "pip",
+  "part": "mouth",
+  "exposure": [
+   [
+    27,
+    "mouth_closing_1"
+   ],
+   [
+    29,
+    "mouth_closing_2"
+   ],
+   [
+    31,
+    "mouth_smile"
+   ]
+  ],
+  "drawings": {
+   "mouth_closing_1": [
+    {
+     "d": "M-25 0C-9 -3 20 -3 32 1C30 19 18 31 3 31C-13 31 -25 17 -25 0Z",
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 71,
+     "outside": true
+    },
+    {
+     "d": "M-25 0C-9 -3 20 -3 32 1C30 19 18 31 3 31C-13 31 -25 17 -25 0Z",
+     "fill": "mouth",
+     "grain": "paper"
+    },
+    {
+     "d": "M20 30C20 35 13 39 4 39C-5 39 -12 35 -12 30C-12 25 -5 21 4 21C13 21 20 25 20 30Z",
+     "fill": "tongue",
+     "clip": "M-25 0C-9 -3 20 -3 32 1C30 19 18 31 3 31C-13 31 -25 17 -25 0Z",
+     "grain": "paper",
+     "detail": true
+    }
+   ],
+   "mouth_closing_2": [
+    {
+     "d": "M-28 -2C-10 6 20 8 35 4C28 18 18 26 3 26C-12 26 -23 15 -28 -2Z",
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 83,
+     "outside": true
+    },
+    {
+     "d": "M-28 -2C-10 6 20 8 35 4C28 18 18 26 3 26C-12 26 -23 15 -28 -2Z",
+     "fill": "mouth",
+     "grain": "paper"
+    }
+   ],
+   "mouth_smile": [
+    {
+     "fromStroke": 0,
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 97,
+     "taper": true
+    }
+   ]
+  },
+  "says": "Land on your smile at frame 31, with two new in-between mouths on 27 and 29.",
+  "ask": "Should the change end around 32, as I read it, or start there?"
+ }
+}

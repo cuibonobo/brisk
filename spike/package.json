@@ -1,0 +1,10 @@
+{
+  "name": "brisk",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@rive-app/canvas-advanced-single": "2.60.0",
+    "playwright": "1.66.1"
+  }
+}

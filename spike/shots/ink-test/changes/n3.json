@@ -1,0 +1,71 @@
+{
+ "format": "brisk-change/0.3",
+ "note": "n3",
+ "by": "reading:claude",
+ "status": "proposed",
+ "ops": [
+  {
+   "file": "rigs/pip-ink.json",
+   "path": [
+    "drawings",
+    "eyes_shut"
+   ],
+   "was": null,
+   "to": [
+    {
+     "d": "M1.4 -77.9C10.4 -74.5 23.3 -65.3 32.1 -74",
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 41,
+     "taper": true
+    },
+    {
+     "d": "M55.9 -72.1C62.2 -72.8 78.7 -69.1 75.7 -82.1",
+     "stroke": "ink",
+     "width": 9,
+     "brush": "pencil",
+     "seed": 58,
+     "taper": true
+    }
+   ]
+  },
+  {
+   "file": "shot",
+   "path": [
+    "layers",
+    "pip",
+    "exposure",
+    "eyes"
+   ],
+   "was": null,
+   "to": [
+    [
+     1,
+     "eyes_open"
+    ],
+    [
+     9,
+     "eyes_shut"
+    ],
+    [
+     13,
+     "eyes_open"
+    ]
+   ]
+  }
+ ],
+ "miss": 0,
+ "result": {
+  "frames": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "parts": [
+   "reflection/eyes",
+   "pip/eyes"
+  ]
+ }
+}

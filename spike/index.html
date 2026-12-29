@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brisk shot player</title>
+<meta name="claude:search" content="A prototype 2D animation review player. Scrub an inked 48-frame shot of a cartoon kid in a yellow raincoat, step through six director's notes drawn on the frames, and switch each fix on or off: a pose, a color, a blink, a smile, a fade. Shows which frames and parts each note redraws. Also known as a dailies or cut-out animation notes tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#c9dad8,#18242b);--panel:light-dark(#fff,#22323a);--ink:light-dark(#1d2b33,#eaf1f0);--soft:light-dark(#4b5f68,#a9bcc0);--rule:light-dark(#b3c7c5,#3a4d56);--red:light-dark(#c92f20,#ff7a68);--redfill:#d8372b;--blue:light-dark(#2354c7,#8fb0ff);--key:light-dark(#1d2b33,#eaf1f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,"Avenir Next",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}h2{font-size:20px;line-height:1.2;margin:0;font-weight:700}p{margin:0}
+button{font:600 16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<section aria-label="Shot">
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:10px;flex-wrap:wrap}.top p{color:var(--soft)}
+.stage{position:relative;aspect-ratio:16/9;background:#9cc4c4;border-radius:4px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}.grab canvas{cursor:grab}.pen canvas{cursor:crosshair;touch-action:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#1d2b33;font-weight:600}
+.bar{display:flex;gap:8px;margin:10px 0;align-items:center;flex-wrap:wrap}.bar output{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;min-width:4.4em}.bar .sp{flex:1}
+</style>
+<div class="top"><h1>Arm flail, inked</h1><p id="engine">48 frames at 24 fps</p></div>
+<div class="stage" id="stage"><canvas id="pic" width="1920" height="1080" role="img" aria-label="An inked kid in a yellow raincoat flails at a bus stop in the rain"></canvas><div id="msg">Loading the renderer…</div></div>
+<div class="bar"><button id="play">Play</button><button id="prev" aria-label="Previous frame">◀</button><button id="next" aria-label="Next frame">▶</button><output id="count"></output><span class="sp"></span><button id="orig" aria-pressed="false">Original</button><button id="fixed" aria-pressed="true">With notes</button></div>
+<style>
+.sheet{background:var(--panel);border-radius:6px;padding:10px 12px;position:relative}
+.row{white-space:nowrap;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;height:26px;font-size:14px;color:var(--soft)}
+.cells{position:relative;height:100%;display:grid;grid-template-columns:repeat(48,minmax(0,1fr));border-top:1px solid var(--rule)}
+.cells i{border-left:1px solid transparent}.cells i:nth-child(12n+1){border-color:var(--rule)}
+.dot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;transform:rotate(45deg);background:var(--key)}.new{background:var(--redfill)}
+.span{position:absolute;top:5px;bottom:5px;background:var(--redfill);border-radius:2px}.hold{position:absolute;top:4px;bottom:4px;border-left:2px solid var(--key)}.hold.new{background:none;border-color:var(--redfill)}
+.flag{position:absolute;top:4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--redfill)}.flag.mine{background:var(--blue)}.flag.sel{outline:2px solid var(--ink);outline-offset:1px}
+#scrub{position:absolute;left:116px;right:12px;top:0;bottom:0;touch-action:none;cursor:ew-resize}#head{position:absolute;top:4px;bottom:4px;background:color-mix(in srgb,var(--blue) 28%,transparent);border-left:2px solid var(--blue);pointer-events:none}
+.speed{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.speed p{color:var(--soft);flex:1 1 260px;font-size:15px}
+@media(max-width:600px){.row{grid-template-columns:78px minmax(0,1fr);font-size:13px}#scrub{left:90px}.bar button{padding:0 11px}}
+</style>
+<div class="sheet" id="sheet"><div id="rows"></div><div id="scrub" role="slider" tabindex="0" aria-label="Frame" aria-valuemin="1" aria-valuemax="48"><div id="head"></div></div></div>
+<div class="speed"><button id="speed">Measure speed</button><p id="fps" role="status">Plays the shot six times as fast as it can.</p></div>
+</section>
+<aside>
+<style>
+aside{background:var(--panel);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:12px;align-self:start}
+#list{display:grid;gap:2px;margin:0;padding:0;list-style:none}#list li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;border-radius:6px}#list li.sel{background:var(--bg)}
+#list label{display:grid;place-items:center;height:44px;cursor:pointer}#list input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--redfill)}
+#list button{width:100%;background:none;border:0;text-align:left;padding:8px 8px 8px 0;font-weight:600;line-height:1.25;display:flex;justify-content:space-between;gap:8px;align-items:baseline}#list small{font-size:14px;color:var(--soft);font-weight:500;white-space:nowrap}
+#read{border-top:1px solid var(--rule);padding-top:12px;display:grid;gap:8px}#ask{color:var(--red);font-weight:600}#ask:empty,#fit:empty{display:none}#fit{padding:8px 12px;border-radius:6px;background:var(--redfill);color:#fff}
+.small{font-size:14px;color:var(--soft)}.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btns .w{grid-column:1/-1}hr{width:100%;border:0;border-top:1px solid var(--rule);margin:0}
+#mine{width:100%;min-height:44px;font:500 16px Barlow,system-ui,sans-serif;padding:0 12px;margin-top:6px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+</style>
+<h2>Notes</h2>
+<ul id="list"></ul>
+<div id="read"><p id="says"></p><p id="ask"></p><p id="fit" role="status"></p><p class="small" id="cost"></p><p class="small" id="drag"></p></div>
+<div class="btns"><button id="show" aria-pressed="true">Show drawings</button><button id="reset" disabled>Reset target</button></div>
+<hr>
+<div><label for="mine"><b>New note on this frame</b></label><input id="mine" placeholder="Type, or draw on the picture" autocomplete="off"></div>
+<div class="btns"><button id="pen" aria-pressed="false">Draw</button><button id="undo" disabled>Undo stroke</button><button id="copy" class="w">Copy all notes as JSON</button></div>
+<p class="small">The fixes above were read by Claude in a chat. This page can’t read new notes by itself, and new ones stay in this tab until you copy them.</p>
+</aside>
+</main>
+<script type="module">
+import { evaluate, applyChange, diff, stepped } from './src/brisk.js';
+import { compile } from './src/readings.js';
+const $ = id => document.getElementById(id), base = 'shots/ink-test/', json = p => fetch(base + p).then(r => { if (!r.ok) throw Error(p); return r.json(); });
+const S = { f: 19, sel: 'n4', view: 'fixed', notes: true, off: {}, points: {}, mine: {} };   // points: moved targets; mine: {frame: {text, strokes}}
+let doc, notes, made, fixed, D, gfx, pen = false, drag = null, cur = null, playing = 0;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const live = n => S.points[n.id] ? { ...n, reading: { ...n.reading, point: S.points[n.id] } } : n;
+const target = n => live(n).reading.kind === 'pose' ? live(n).reading.point : null;
+
+function solve(only) {                       // only: recompile just this note, while dragging
+  for (const n of notes) if (!only || only === n.id) { const change = compile(doc, live(n)); made[n.id] = { change, d: diff(doc, applyChange(doc, change)) }; }
+  fixed = notes.filter(n => !S.off[n.id]).reduce((d, n) => applyChange(d, made[n.id].change), doc); D = diff(doc, fixed);
+}
+const curve = p => 'M' + p[0].join(' ') + p.slice(1).map((q, i) => {      // Catmull-Rom to Bezier
+  const a = p[i - 1] ?? p[i], b = p[i], d = p[i + 2] ?? q, z = n => n.toFixed(1);
+  return `C${z(b[0] + (q[0] - a[0]) / 6)} ${z(b[1] + (q[1] - a[1]) / 6)} ${z(q[0] - (d[0] - b[0]) / 6)} ${z(q[1] - (d[1] - b[1]) / 6)} ${q[0]} ${q[1]}`; }).join('') + (p.length < 2 ? `L${p[0][0] + .1} ${p[0][1]}` : '');
+const ring = ([x, y], r) => curve(Array.from({ length: 17 }, (_, i) => [x + r * Math.cos(i * Math.PI / 8), y + r * Math.sin(i * Math.PI / 8)].map(n => +n.toFixed(1))));
+const here = f => stepped(+f, 2) === stepped(S.f, 2);
+// Drawn notes are a separate list on top. They never touch the shot.
+function overlay() {
+  const out = [], put = shapes => out.push({ temp: true, m: [1, 0, 0, 1, 0, 0], shapes });
+  if (!S.notes) return out;
+  for (const n of notes) if (here(n.frame)) {
+    if (n.strokes.length) put(n.strokes.map(s => ({ d: curve(s.points), stroke: S.points[n.id] ? '#d8372b55' : '#d8372bff', width: 6 })));
+    const t = target(n); if (t) put([{ d: ring(t, 30), stroke: '#ffffffff', width: 12 }, { d: ring(t, 30), stroke: '#d8372bff', width: 6 }]);
+  }
+  const st = [...Object.entries(S.mine).filter(([f]) => here(f)).flatMap(([, m]) => m.strokes), ...(cur ? [cur] : [])];
+  if (st.length) put(st.map(p => ({ d: curve(p), stroke: '#2354c7ff', width: 9 })));
+  return out;
+}
+const draw = (extra = overlay()) => { const d = S.view === 'fixed' ? fixed : doc, t = performance.now(), list = evaluate(d.shot, d.rigs, S.f), e = performance.now() - t, [w, r] = gfx.draw(d.shot, [...list, ...extra]); return [e + w, r]; };
+const N = () => doc.shot.frames, X = f => (f - 1) / N() * 100, mid = f => `left:${X(f) + 50 / N()}%`;
+const mark = (cls, css) => { const e = el('b', { className: cls }); e.style.cssText = css; return e; };
+function sheet() {
+  const d = S.view === 'fixed' ? fixed : doc, L = d.shot.layers.find(l => l.id === 'pip'), O = doc.shot.layers.find(l => l.id === 'pip'), J = JSON.stringify;
+  const keys = c => L.channels[c].map(k => mark('dot' + (O.channels[c].some(o => J(o) === J(k)) ? '' : ' new'), mid(k.f)));
+  const holds = (p, first) => (L.exposure[p] ?? [[1, first]]).map(e => mark('hold' + ((O.exposure[p] ?? [[1, first]]).some(o => J(o) === J(e)) ? '' : ' new'), `left:${X(e[0])}%`));
+  const spans = who => { const s = []; for (const f in D) if (D[f].some(k => k.startsWith(who))) s.at(-1)?.[1] === f - 1 ? s.at(-1)[1] = +f : s.push([+f, +f]); return s.map(([a, b]) => mark('span', `left:${X(a)}%;width:${X(b + 1) - X(a)}%`)); };
+  const rows = [['Notes', [...notes.map(n => mark('flag' + (n.id === S.sel ? ' sel' : ''), mid(n.frame))), ...Object.keys(S.mine).filter(f => S.mine[f].text || S.mine[f].strokes.length).map(f => mark('flag mine', mid(+f)))]],
+    ['Front arm', keys('upper_arm_f.rot')], ['Far leg', keys('thigh_b.rot')], ['Eyes', holds('eyes', 'eyes_open')], ['Mouth', holds('mouth')],
+    ['Redo Pip', spans('pip')], ['Redo street', spans('street')], ['Fade', spans('fade')]];
+  $('rows').replaceChildren(...rows.map(([name, kids]) => el('div', { className: 'row' }, el('span', { textContent: name }), el('div', { className: 'cells' }, ...Array.from({ length: N() }, () => el('i')), ...kids))));
+}
+function panel() {
+  $('list').replaceChildren(...notes.map(n => {
+    const c = el('input', { type: 'checkbox', checked: !S.off[n.id], id: 'use-' + n.id, ariaLabel: `Use the fix for: ${n.text}` });
+    c.onchange = () => { S.off[n.id] = !c.checked; S.view = 'fixed'; solve(); all(); $('use-' + n.id).focus(); };
+    const b = el('button', { id: 'note-' + n.id }, el('span', { textContent: n.text }), el('small', { textContent: 'frame ' + n.frame }));
+    b.onclick = () => { stop(); S.sel = n.id; S.f = n.frame; all(); $('note-' + n.id).focus(); };
+    return el('li', { className: n.id === S.sel ? 'sel' : '' }, el('label', {}, c), b);
+  }));
+  const n = notes.find(n => n.id === S.sel), { change, d } = made[n.id], fs = Object.keys(d), parts = new Set(Object.values(d).flat().filter(k => !k.startsWith('reflection')));
+  $('says').textContent = S.points[n.id] ? 'Using the target you moved.' : n.reading.says; $('ask').textContent = S.points[n.id] ? '' : n.reading.ask ?? '';
+  $('fit').textContent = change.miss > 12 ? `The rig stops ${Math.round(change.miss)} px short. This pose needs a new drawing.` : '';
+  $('cost').textContent = `Redraws ${parts.size} ${parts.size === 1 ? 'part' : 'parts'} on ${fs.length} of ${N()} frames.`;
+  $('drag').textContent = target(n) ? 'Drag the ring on the picture to correct the target.' : ''; $('reset').disabled = !S.points[n.id];
+}
+function frame() {
+  if (gfx) draw();
+  $('count').textContent = `${S.f} / ${N()}`; $('head').style.cssText = `left:${X(S.f)}%;width:${100 / N()}%`; $('scrub').setAttribute('aria-valuenow', S.f);
+  const m = S.mine[S.f]; if (document.activeElement !== $('mine')) $('mine').value = m?.text ?? '';
+  $('undo').disabled = !m?.strokes.length;
+}
+function all() {
+  $('orig').setAttribute('aria-pressed', S.view === 'orig'); $('fixed').setAttribute('aria-pressed', S.view === 'fixed'); $('show').setAttribute('aria-pressed', S.notes);
+  sheet(); panel(); frame();
+}
+const seek = f => { S.f = (f - 1 + N()) % N() + 1; frame(); };
+const stop = () => { cancelAnimationFrame(playing); playing = 0; $('play').textContent = 'Play'; };
+function play() {
+  if (playing) return stop();
+  const t0 = performance.now(), f0 = S.f; $('play').textContent = 'Pause';
+  const tick = t => { const f = (f0 - 1 + Math.max(0, Math.floor((t - t0) / 1000 * doc.shot.fps))) % N() + 1; if (f !== S.f) { S.f = f; frame(); } playing = requestAnimationFrame(tick); };
+  playing = requestAnimationFrame(tick);
+}
+// Pass 1 is setup (shaders, meshes) and is reported apart from the five passes after it.
+function measure() {
+  stop(); $('speed').disabled = true; const back = S.f; let n = 0, first = 0, t1, js = 0, rv = 0;
+  const step = now => {
+    if (n === N()) t1 = now;
+    if (n === N() * 6) {
+      const total = n - N(), ms = v => (v / total).toFixed(1);
+      $('fps').textContent = `${(total / (now - t1) * 1000).toFixed(0)} frames per second. Per frame: ${ms(js)} ms in our code, ${ms(rv)} ms in Rive’s. Slowest first-pass frame: ${first.toFixed(0)} ms. A browser never goes above your screen’s refresh rate.`;
+      S.f = back; $('speed').disabled = false; return frame();
+    }
+    S.f = n % N() + 1; const [a, b] = draw([]); if (n < N()) first = Math.max(first, a + b); else { js += a; rv += b; }
+    n++; requestAnimationFrame(step);
+  };
+  $('fps').textContent = 'Measuring…'; requestAnimationFrame(step);
+}
+const own = () => S.mine[S.f] ??= { text: '', strokes: [] };
+const at = e => { const r = $('stage').getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1920), Math.round((e.clientY - r.top) / r.height * 1080)]; };
+const onRing = p => { const k = Math.max(50, 26 * 1920 / $('stage').clientWidth); return S.notes && notes.find(n => { const t = here(n.frame) && target(n); return t && Math.hypot(p[0] - t[0], p[1] - t[1]) < k; }); };
+function wire() {
+  $('play').onclick = play; $('prev').onclick = () => { stop(); seek(S.f - 1); }; $('next').onclick = () => { stop(); seek(S.f + 1); }; $('speed').onclick = measure;
+  $('orig').onclick = () => { S.view = 'orig'; all(); }; $('fixed').onclick = () => { S.view = 'fixed'; all(); }; $('show').onclick = () => { S.notes = !S.notes; all(); };
+  $('reset').onclick = () => { delete S.points[S.sel]; solve(S.sel); all(); };
+  $('pen').onclick = () => { pen = !pen; if (pen) { stop(); S.notes = true; } $('pen').setAttribute('aria-pressed', pen); $('stage').classList.toggle('pen', pen); all(); };
+  $('undo').onclick = () => { own().strokes.pop(); all(); };
+  $('mine').onfocus = stop; $('mine').oninput = e => { own().text = e.target.value; sheet(); };
+  $('copy').onclick = async () => {
+    const mine = Object.entries(S.mine).filter(([, m]) => m.text || m.strokes.length).map(([f, m]) => ({ format: 'brisk-note/0.1', frame: +f, status: 'open', text: m.text, strokes: m.strokes.map(points => ({ color: 'blue', width: 9, points })) }));
+    const t = JSON.stringify({ notes: [...notes.map(n => ({ ...live(n), status: S.off[n.id] ? 'rejected' : S.points[n.id] ? 'corrected' : 'open' })), ...mine] });
+    try { await navigator.clipboard.writeText(t); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copying was blocked'; }
+    setTimeout(() => $('copy').textContent = 'Copy all notes as JSON', 1600);
+  };
+  const c = $('pic');
+  c.onpointerdown = e => {
+    const p = at(e), n = !pen && onRing(p);
+    if (pen) { cur = [p]; c.setPointerCapture(e.pointerId); frame(); }
+    else if (n) { stop(); drag = S.sel = n.id; S.view = 'fixed'; S.off[n.id] = false; c.setPointerCapture(e.pointerId); solve(); all(); }
+  };
+  c.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+  c.onpointermove = e => {
+    const p = at(e); $('stage').classList.toggle('grab', !pen && !!onRing(p));
+    if (cur) { const q = cur.at(-1); if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 8) { cur.push(p); frame(); } }
+    if (drag) { S.points[drag] = p.map((v, i) => Math.min([1920, 1080][i], Math.max(0, v))); solve(drag); all(); }
+  };
+  c.onpointerup = c.onpointercancel = () => { if (cur) { own().strokes.push(cur); cur = null; all(); } drag = null; };
+  const s = $('scrub'), go = e => { const r = s.getBoundingClientRect(); S.f = Math.min(N(), Math.max(1, Math.floor((e.clientX - r.left) / r.width * N()) + 1)); frame(); };
+  s.onpointerdown = e => { stop(); s.setPointerCapture(e.pointerId); go(e); }; s.onpointermove = e => e.buttons && go(e);
+  addEventListener('keydown', e => {
+    if (e.target.matches('#mine')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stop(); seek(S.f + (e.key === 'ArrowLeft' ? -1 : 1)); }
+    else if (e.key === ' ' && !e.target.matches('button,input')) { e.preventDefault(); play(); }
+  });
+}
+async function engine() {
+  try { const g = await (await import('./src/gpu-backend.js')).createGpuBackend('#pic', 1920, 1080); await g.load(doc.shot, doc.rigs, base); return g; }
+  catch (e) {
+    console.warn('GPU renderer unavailable, using the fallback:', e.message);
+    const c = $('pic').cloneNode(); $('pic').replaceWith(c);              // a canvas that had a WebGL context can't switch
+    const g = await (await import('./src/rive-backend.js')).createBackend(c); await g.load(doc.shot, doc.rigs, base); return g;
+  }
+}
+async function start(saved) {
+  try {
+    const [shot, ...list] = await Promise.all([json('shot.json'), ...[1, 2, 3, 4, 5, 6].map(i => json(`notes/n${i}.json`))]);
+    doc = { shot, rigs: {} }; for (const l of shot.layers) if (l.kind === 'rig') doc.rigs[l.rig] = await json(l.rig);
+    notes = list.sort((a, b) => a.frame - b.frame); made = {}; if (saved?.points) Object.assign(S, saved);
+    solve(); const g = await engine(); wire(); gfx = g; all(); $('msg').hidden = true;
+    $('engine').textContent = `48 frames at 24 fps, drawn by ${g.name === 'gpu' ? 'Rive’s GPU renderer' : 'the simplified fallback, because WebGL2 isn’t available'}`;
+    window.brisk = { S, all, solve, D: () => D, doc: () => doc, draw };
+  } catch (e) { console.error(e); $('msg').textContent = 'The player could not load. Reload the page to try again.'; }
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+hot?.ready ? hot.ready(start) : start(hot?.data);
+</script></body></html>
