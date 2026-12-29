@@ -6,10 +6,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: sudo apt-get update && sudo apt-get install -y ninja-build build-essential uuid-dev && pip install ply
       - run: spike/gpu/build-wasm.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: brisk_gpu, path: spike/gpu/brisk_gpu.js }
