@@ -15,8 +15,10 @@ export function drawStrokes(x, strokes, scale, trackColor) {
 }
 const jpg = async c => new Uint8Array(await (await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('A still could not be saved.')), 'image/jpeg', 0.92))).arrayBuffer());
 
-async function contextSheet(grab, note, count) {
-  const frames = contextFrames(note, count), shots = []; for (const f of frames) shots.push(await grab.frame(f, 512));
+async function contextSheet(grab, note, count, missing) {
+  const frames = [], shots = [];
+  // These only show what's around the note, so one that won't load is left out rather than stopping the export.
+  for (const f of contextFrames(note, count)) try { shots.push(await grab.frame(f, 512)); frames.push(f); } catch { missing.add(f); }
   const { width: w, height: h } = shots[0], cols = Math.min(3, shots.length), gap = 8, bar = 30, c = document.createElement('canvas');
   c.width = cols * (w + gap) + gap; c.height = Math.ceil(shots.length / cols) * (h + bar + gap) + gap;
   const x = c.getContext('2d'); x.fillStyle = '#111'; x.fillRect(0, 0, c.width, c.height); x.font = '600 20px system-ui, sans-serif'; x.textBaseline = 'middle';
@@ -26,14 +28,14 @@ async function contextSheet(grab, note, count) {
   });
   return c;
 }
-export async function buildZip({ tracks, notes, video, times, url, onProgress = () => {} }) {
-  const list = inOrder(notes), colorOf = n => tracks.find(t => t.id === n.track).color, files = { 'notes.md': strToU8(toMarkdown({ tracks, notes }, video, times)), 'notes.json': strToU8(JSON.stringify(toFile({ tracks, notes }, video), null, 1)) }, grab = await grabber(url, times);
+export async function buildZip({ tracks, notes, video, source, missing = new Set(), onProgress = () => {} }) {
+  const list = inOrder(notes), colorOf = n => tracks.find(t => t.id === n.track).color, files = { 'notes.md': strToU8(toMarkdown({ tracks, notes }, video, source.times)), 'notes.json': strToU8(JSON.stringify(toFile({ tracks, notes }, video), null, 1)) }, grab = await grabber(source);
   try {
     for (const [i, n] of list.entries()) {
       onProgress(i + 1, list.length);
       const c = await grab.frame(n.frame, 1920); files[fileName(i, n, 'clean')] = await jpg(c);
       if (n.strokes.length) { drawStrokes(c.getContext('2d'), n.strokes, c.width / video.width, colorOf(n)); files[fileName(i, n, 'marked')] = await jpg(c); }
-      files[fileName(i, n, 'context')] = await jpg(await contextSheet(grab, n, video.frames));
+      files[fileName(i, n, 'context')] = await jpg(await contextSheet(grab, n, video.frames, missing));
     }
     for (const f of sharedFrames(list)) {
       const c = await grab.frame(f, 1920); for (const n of list) if (covers(n, f)) drawStrokes(c.getContext('2d'), n.strokes, c.width / video.width, colorOf(n));

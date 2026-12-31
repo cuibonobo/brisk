@@ -6,6 +6,7 @@ const go = (name, fps, ...args) => { const r = spawnSync('ffmpeg', ['-v', 'error
 const x264 = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-g', '30', '-bf', '3'];
 go('24fps.mp4', '24', ...x264); go('ntsc.mp4', '24000/1001', ...x264); go('60fps.mov', '60', ...x264); go('vp9.webm', '24', '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-pix_fmt', 'yuv420p');
 go('uneven.mp4', '24', '-vf', "setpts='(N+floor(N/3))/24/TB'", '-fps_mode', 'passthrough', ...x264);
+go('fragmented.mp4', '24', ...x264, '-movflags', '+frag_keyframe+empty_moov');
 let r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', `${dir}/24fps.mp4`, '-f', 'lavfi', '-i', 'sine=d=2.8', '-c:v', 'copy', '-c:a', 'aac', `${dir}/sound.mp4`]); if (r.status) throw Error(String(r.stderr));
 r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-ss', '0.5', '-i', `${dir}/24fps.mp4`, '-c', 'copy', `${dir}/trimmed.mp4`]); if (r.status) throw Error(String(r.stderr));   // starts mid-GOP, hidden by an edit list
 r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', `${dir}/24fps.mp4`, '-c:v', 'prores_ks', `${dir}/prores.mov`]); if (r.status) throw Error(String(r.stderr));

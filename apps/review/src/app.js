@@ -1,4 +1,4 @@
-import { frameTimes, load, seek } from './video.js';
+import { frameTimes, load, seek, leadOf, decoder } from './video.js';
 import { buildZip, drawStrokes, openNotesFile } from './export.js';
 import { smooth } from './smooth.js';
 import { COLORS, firstTrack, newTrack, newNote, isEmpty, byFrame, inOrder, covers, stack, ruler, spanOf, frameAt, fpsOf, timecode, readNotes, merge, toFile } from './notes.js';
@@ -16,13 +16,14 @@ const me = () => $('author').value.trim();
 
 // ---- video
 async function open(file) {
-  const turn = ++opening; vid.pause(); $('problem').textContent = ''; $('fix').hidden = true; let times, url;
+  const turn = ++opening; vid.pause(); $('problem').textContent = ''; $('fix').hidden = true; let times, start, lead, url;
   try {
-    times = await frameTimes(file).catch(() => { throw Error('This file couldn’t be read as a video.'); });
+    ({ times, start } = await frameTimes(file).catch(() => { throw Error('This file couldn’t be read as a video.'); }));
     if (!times.length) throw Error('This video has no frames.');
     if (turn !== opening) return;
     url = URL.createObjectURL(file); await load(vid, url);
     if (!vid.videoWidth) throw Error('This browser can’t play that video.');
+    lead = await leadOf(url, start);
   } catch (e) {
     if (url) URL.revokeObjectURL(url);
     if (turn !== opening) return;
@@ -31,7 +32,8 @@ async function open(file) {
   }
   if (turn !== opening) { URL.revokeObjectURL(url); return; }
   if (S.url) URL.revokeObjectURL(S.url);
-  Object.assign(S, { url, times, f: 1, tracks: [firstTrack()], notes: [], sel: null, extending: null, peek: null, video: { name: file.name, bytes: file.size, frames: times.length, fps: fpsOf(times), width: vid.videoWidth, height: vid.videoHeight } });
+  direct?.close(); direct = decoder(file, times, start); $('still').hidden = true;
+  Object.assign(S, { file, url, times, start, lead, f: 1, tracks: [firstTrack()], notes: [], sel: null, extending: null, peek: null, video: { name: file.name, bytes: file.size, frames: times.length, fps: fpsOf(times), width: vid.videoWidth, height: vid.videoHeight } });
   S.hidden.clear(); editing = null; cur = scrub = null;
   try { const old = store.get(key()); if (old) Object.assign(S, readNotes(JSON.parse(old), S.video)); } catch { /* unreadable saved notes: start fresh */ }
   const was = store.get(key() + ':track'); S.track = (S.tracks.find(t => t.id === was) ?? S.tracks[0]).id;
@@ -46,9 +48,18 @@ function show() {
   $('line').ariaValueMax = v.frames; for (const id of ['from', 'to']) $(id).max = v.frames;
 }
 // Scrubbing asks for frames faster than a video can seek, so only the latest request waits.
+let direct = null;
 async function picture(f) {
-  wanted = f; if (seeking) return; seeking = true;
-  try { while (wanted) { const w = wanted; wanted = null; await seek(vid, S.times, w); } } catch { /* a new file was opened */ } finally { seeking = false; }
+  wanted = f; $('still').hidden = true; if (seeking) return; seeking = true; let w = f;
+  try { while (wanted) { w = wanted; wanted = null; await seek(vid, S.times, w, S.lead); } } catch { /* a new file was opened */ } finally { seeking = false; }
+  if (vid.requestVideoFrameCallback) check(w);
+}
+// If the player is still on another frame shortly after a seek, cover it with the right one, decoded from the file.
+async function check(f) {
+  const from = direct, moved = () => wanted || seeking || !vid.paused || from !== direct || (S.peek ?? S.f) !== f;
+  for (let i = 0; i < 20; i++) { if (moved() || (last !== null && frameAt(S.times, last - S.lead) === f)) return; await new Promise(r => setTimeout(r, 20)); }
+  const c = await from.frame(f); if (!c || moved()) return;
+  const s = $('still'); s.width = c.width; s.height = c.height; s.getContext('2d').drawImage(c, 0, 0); s.hidden = false;
 }
 const clamp = f => Math.max(1, Math.min(S.video.frames, Math.round(f)));
 // settle: false while the playhead is still moving, so notes don't open and close as it passes them.
@@ -61,11 +72,11 @@ function go(f, settle = true) {
 }
 function stop() { if (!vid.paused) go(frameAt(S.times, shown())); }
 // Firefox doesn't start frame times over when a video loops, so past the end only the player's own clock is right.
-let last = null; const shown = () => last === null || last >= vid.duration ? vid.currentTime : last;
+let last = null; const shown = () => last === null || last >= vid.duration ? vid.currentTime - S.lead : last - S.lead;
 function tick() { if (vid.paused) return; const f = frameAt(S.times, shown()); if (f !== S.f) { S.f = f; reach(); if (S.extending) all(); else frame(); } }
 if (vid.requestVideoFrameCallback) { const each = (_, m) => { last = m.mediaTime; tick(); vid.requestVideoFrameCallback(each); }; vid.requestVideoFrameCallback(each); }
 else { const each = () => { tick(); requestAnimationFrame(each); }; each(); }
-vid.onplay = () => { $('play').textContent = 'Pause'; }; vid.onpause = () => { $('play').textContent = 'Play'; };
+vid.onplay = () => { $('still').hidden = true; $('play').textContent = 'Pause'; }; vid.onpause = () => { $('play').textContent = 'Play'; };
 const toggle = () => vid.paused ? vid.play().catch(() => say('This browser wouldn’t start playback.')) : stop();
 
 // ---- notes
@@ -266,10 +277,10 @@ $('author').value = store.get('brisk-review:author') ?? ''; $('author').onchange
   if (me() && S.video) { for (const n of S.notes) if (n.author === 'Reviewer') n.author = me(); save(); all(); }   // notes written before the name was
 };
 $('export').onclick = async () => {
-  endExtend(); exporting = true; all(); const { video, times, url } = S, { tracks, notes } = structuredClone({ tracks: S.tracks, notes: S.notes });
+  endExtend(); exporting = true; all(); const { video, file, url, times, start, lead } = S, missing = new Set(), { tracks, notes } = structuredClone({ tracks: S.tracks, notes: S.notes });
   try {
-    const blob = await buildZip({ tracks, notes, video, times, url, onProgress: (i, n) => say(`Saving note ${i} of ${n}…`) }), a = make('a', { href: URL.createObjectURL(blob), download: video.name.replace(/\.[^.]+$/, '') + '-notes.zip' });
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); say('Exported. Give the LLM the zip, or unzip it and start with notes.md.');
+    const blob = await buildZip({ tracks, notes, video, source: { file, url, times, start, lead }, missing, onProgress: (i, n) => say(`Saving note ${i} of ${n}…`) }), a = make('a', { href: URL.createObjectURL(blob), download: video.name.replace(/\.[^.]+$/, '') + '-notes.zip' });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); say('Exported. Give the LLM the zip, or unzip it and start with notes.md.' + (missing.size ? ` Frame${missing.size > 1 ? 's' : ''} ${[...missing].join(', ')} wouldn’t load, so ${missing.size > 1 ? 'they’re' : 'it’s'} left out of the nearby-frames pictures.` : ''));
   } catch (e) { say(`The export failed: ${e.message}`); } finally { exporting = false; all(); }
 };
 window.brisk = { S, go, open };   // for tests and the console

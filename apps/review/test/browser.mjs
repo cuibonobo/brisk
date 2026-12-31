@@ -12,10 +12,10 @@ async function run(name) {
   p.on('request', r => { if (/^http/.test(r.url()) && !r.url().startsWith(home)) outside.push(r.url()); }); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));
   await p.goto(home); if (shots) await p.screenshot({ path: `${shots}/${name}-start.png` });
   const open = async f => { await p.setInputFiles('#videofile', path.join(tmp, f)); await p.waitForFunction(f => window.brisk?.S.video?.name === f || document.getElementById('problem').textContent, f, { timeout: 20000 }); return p.evaluate(() => document.getElementById('problem').textContent); };
-  for (const [file, first, n] of [['24fps.mp4', 1, 60], ['ntsc.mp4', 1, 60], ['60fps.mov', 1, 60], ['vp9.webm', 1, 60], ['uneven.mp4', 1, 60], ['trimmed.mp4', 13, 48]]) {
+  for (const [file, first, n] of [['24fps.mp4', 1, 60], ['ntsc.mp4', 1, 60], ['60fps.mov', 1, 60], ['vp9.webm', 1, 60], ['uneven.mp4', 1, 60], ['trimmed.mp4', 13, 48], ['fragmented.mp4', 1, 60]]) {
     const problem = await open(file); if (problem) { check(false, `${name} ${file}: ${problem}`); continue; }
     const got = await p.evaluate(async () => {
-      const { grabber } = await import('./src/video.js'), { S } = window.brisk, g = await grabber(S.url, S.times), out = [], order = S.times.map((_, i) => i * 37 % S.times.length + 1);
+      const { grabber } = await import('./src/video.js'), { S } = window.brisk, g = await grabber(S), out = [], order = S.times.map((_, i) => i * 37 % S.times.length + 1);
       const read = c => { const d = c.getContext('2d').getImageData(0, 90, c.width, 1).data; let v = 0; for (let i = 0; i < 8; i++) if (d[(i * 40 + 20) * 4] > 128) v |= 1 << i; return v; };
       for (const f of new Set(order)) out.push([f, read(await g.frame(f, 9999))]); g.close(); return out;
     });
@@ -32,6 +32,12 @@ async function run(name) {
     const looped = await p.waitForFunction(() => window.brisk.S.f < 30, null, { timeout: 4000 }).then(() => true, () => false), a = await p.evaluate(() => window.brisk.S.f); await p.waitForTimeout(400); const b = await p.evaluate(() => window.brisk.S.f);
     await p.click('#play'); [f, seen] = await visible(); check(looped && b > a && f === seen, `${name} ${file} looping: counter restarts (${a}, then ${b}) and matches when paused (${f}, picture ${seen})`);
   }
+  // Files whose last frames the player can't reach: the picture must still match, and the export must finish even if a nearby frame is lost.
+  const pictured = () => p.evaluate(() => { const s = document.getElementById('still'), from = s.hidden ? document.getElementById('vid') : s, c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'); x.drawImage(from, 0, 0, 320, 180); const d = x.getImageData(0, 90, 320, 1).data; let n = 0; for (let i = 0; i < 8; i++) if (d[(i * 40 + 20) * 4] > 128) n |= 1 << i; return n; });
+  await open('fragmented.mp4'); const tail = []; for (const f of [58, 59, 60, 30]) { await p.evaluate(f => window.brisk.go(f), f); await p.waitForTimeout(900); tail.push(await pictured()); } check(tail.join() === '58,59,60,30', `${name} the last frames show correctly on screen: ${tail}`);
+  const lost = await p.evaluate(async () => { const { buildZip } = await import('./src/export.js'), { S } = window.brisk, { newNote } = await import('./src/notes.js'), missing = new Set(), n = { ...newNote(59, 'x', S.tracks[0].id), text: 'x' }; const blob = await buildZip({ tracks: S.tracks, notes: [n], video: { ...S.video, frames: 61 }, source: { ...S, times: [...S.times, 9] }, missing }).catch(e => e.message); return [blob.size > 0, [...missing]]; });
+  check(lost[0] === true && lost[1].join() === '61', `${name} export survives near an unreachable end ${JSON.stringify(lost)}`);
+  await open('24fps.mp4');
   // Draw, type, set a range, export.
   await p.evaluate(() => window.brisk.go(20)); await p.waitForTimeout(200); const r = await p.locator('#ink').boundingBox(), at = (x, y) => [r.x + r.width * x, r.y + r.height * y];
   await p.mouse.move(...at(.25, .5)); await p.mouse.down(); await p.mouse.move(...at(.5, .6), { steps: 8 }); await p.mouse.move(...at(.75, .5), { steps: 8 }); await p.mouse.up();
